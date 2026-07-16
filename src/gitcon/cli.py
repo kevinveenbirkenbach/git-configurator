@@ -3,8 +3,8 @@ from __future__ import annotations
 import argparse
 
 from .git_config import GitRunner
-from .interactive import InteractiveSetup
 from .gpg import GpgRunner
+from .interactive import InteractiveSetup
 
 
 def build_parser() -> argparse.ArgumentParser:
