@@ -50,19 +50,19 @@ help:
 
 test: $(PYTHON)
 	@echo "[make] Running unit tests..."
-	@"$(UNITTEST)" discover -s "$(TEST_DIR)" -p 'test_*.py'
+	@$(UNITTEST) discover -s "$(TEST_DIR)" -p 'test_*.py'
 
 test-verbose: $(PYTHON)
 	@echo "[make] Running unit tests (verbose)..."
-	@"$(UNITTEST)" discover -v -s "$(TEST_DIR)" -p 'test_*.py'
+	@$(UNITTEST) discover -v -s "$(TEST_DIR)" -p 'test_*.py'
 
 lint: $(PYTHON)
 	@echo "[make] Ensuring ruff is installed in venv..."
 	@command -v "$(VENV)/bin/ruff" >/dev/null 2>&1 || { \
-		"$(PIP)" install -U ruff; \
+		$(PIP) install -U ruff; \
 	}
 	@echo "[make] Running ruff..."
-	@"$(RUFF)" check "$(SRC_DIR)" "$(TEST_DIR)"
+	@$(RUFF) check "$(SRC_DIR)" "$(TEST_DIR)"
 
 clean:
 	@echo "[make] Cleaning Python cache files..."
