@@ -8,9 +8,19 @@ SHELL := /usr/bin/env bash
 # Virtualenv (override with: make VENV=/path/to/venv install)
 VENV        ?= .venv
 PYTHON      := $(VENV)/bin/python
-PIP         := $(PYTHON) -m pip
-UNITTEST    := $(PYTHON) -m unittest
-RUFF        := $(PYTHON) -m ruff
+PIP         := "$(PYTHON)" -m pip
+UNITTEST    := "$(PYTHON)" -m unittest
+RUFF        := "$(PYTHON)" -m ruff
+
+EMPTY       :=
+BLANK       := $(EMPTY) $(EMPTY)
+PYTHON_FILE := $(subst $(BLANK),\ ,$(PYTHON))
+
+# Param: $(1) name of the variable that holds one program path or a command with arguments
+run = $(if $(shell command -v $(call quoted,$($(1)))),$(call quoted,$($(1))),$($(1)))
+
+# Param: $(1) text the shell has to take as one word
+quoted = '$(subst ','\'',$(1))'
 
 SRC_DIR     := src
 TEST_DIR    := tests
@@ -24,7 +34,7 @@ export PYTHONPATH := $(SRC_DIR)
 # Helpers
 # ------------------------------------------------------------
 
-$(PYTHON):
+$(PYTHON_FILE):
 	@test -x "$(PYTHON)" || { \
 		echo "[make] Creating virtualenv at '$(VENV)'..."; \
 		python3 -m venv "$(VENV)"; \
@@ -48,21 +58,21 @@ help:
 	@echo "  - This Makefile is venv-first to avoid PATH/Nix python issues."
 	@echo "  - Override venv path via: make VENV=/tmp/gitcon-venv install"
 
-test: $(PYTHON)
+test: $(PYTHON_FILE)
 	@echo "[make] Running unit tests..."
-	@$(UNITTEST) discover -s "$(TEST_DIR)" -p 'test_*.py'
+	@$(call run,UNITTEST) discover -s "$(TEST_DIR)" -p 'test_*.py'
 
-test-verbose: $(PYTHON)
+test-verbose: $(PYTHON_FILE)
 	@echo "[make] Running unit tests (verbose)..."
-	@$(UNITTEST) discover -v -s "$(TEST_DIR)" -p 'test_*.py'
+	@$(call run,UNITTEST) discover -v -s "$(TEST_DIR)" -p 'test_*.py'
 
-lint: $(PYTHON)
+lint: $(PYTHON_FILE)
 	@echo "[make] Ensuring ruff is installed in venv..."
 	@command -v "$(VENV)/bin/ruff" >/dev/null 2>&1 || { \
-		$(PIP) install -U ruff; \
+		$(call run,PIP) install -U ruff; \
 	}
 	@echo "[make] Running ruff..."
-	@$(RUFF) check "$(SRC_DIR)" "$(TEST_DIR)"
+	@$(call run,RUFF) check "$(SRC_DIR)" "$(TEST_DIR)"
 
 clean:
 	@echo "[make] Cleaning Python cache files..."
